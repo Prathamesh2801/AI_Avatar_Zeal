@@ -1,39 +1,36 @@
 import { motion } from "framer-motion";
 
 /**
- * The brand's pill button. The artwork uses a solid red fill with white
- * uppercase text; `ghost` is the outlined counterpart for secondary actions.
+ * The brand pill button. Sized in container units (see PageShell) so it scales
+ * with the stage; `min-h-12` keeps it a comfortable touch target even on a
+ * small stage.
  *
- * min-h-14 keeps every pill at or above the ~44px touch target both platforms
- * recommend, even when the label wraps.
+ * solid = primary action, ghost = outlined secondary, muted = quiet tertiary.
  */
 export default function PillButton({
   children,
   variant = "solid",
   className = "",
-  as: Comp = motion.button,
   ...props
 }) {
   const base =
-    "relative inline-flex items-center justify-center gap-2 w-full min-h-14 px-6 rounded-full font-extrabold uppercase tracking-wide text-base sm:text-lg transition-colors disabled:opacity-60 disabled:pointer-events-none";
+    "relative inline-flex whitespace-nowrap items-center justify-center gap-[1.5cqw] w-full h-[6.5cqh] min-h-12 px-[6cqw] rounded-full font-extrabold italic uppercase tracking-wide text-[2.2cqh] transition-colors disabled:opacity-50 disabled:pointer-events-none [&_svg]:size-[2.6cqh]";
 
   const variants = {
     solid:
-      "bg-brand text-white shadow-lg shadow-brand/25 active:bg-brand-dark",
-    ghost:
-      "bg-white text-brand border-2 border-brand active:bg-brand/10",
-    muted:
-      "bg-white text-brand-ink border-2 border-black/10 active:bg-black/5",
+      "bg-brand text-white shadow-[0_0_4cqh_var(--color-brand-glow)] active:bg-brand-dark",
+    ghost: "bg-transparent text-brand border-2 border-brand active:bg-brand/15",
+    muted: "bg-white/10 text-brand-ink active:bg-white/20",
   };
 
   return (
-    <Comp
+    <motion.button
       type="button"
       whileTap={{ scale: 0.97 }}
       className={`${base} ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
-    </Comp>
+    </motion.button>
   );
 }

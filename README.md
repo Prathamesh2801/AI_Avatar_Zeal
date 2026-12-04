@@ -1,16 +1,55 @@
-# React + Vite
+# AI Photo Booth — Publicis Paddock
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Guest taps **Start Experience**, picks a driver template, takes a photo on the
+live camera, and gets back an AI F1 driver portrait to download (print comes
+later).
 
-Currently, two official plugins are available:
+- **How the app works / how to rebrand:** `CLAUDE.md`
+- **For the backend team (flow + API contract):** `FRONTEND_OVERVIEW.md`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Develop
 
-## React Compiler
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run lint
+npm run build      # → dist/
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The backend address is `API_BASE_URL` in `src/config.js`:
+- development: the backend on your network, e.g. `http://192.168.0.88/booth/api`
+  (the backend must send CORS headers — FRONTEND_OVERVIEW.md §6)
+- before `npm run build`: change it to the production URL, or `"api"` if the
+  backend serves the app itself.
 
-## Expanding the ESLint configuration
+## New event
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Replace the `src/event/` folder — text and settings (`event.js`), colours and
+font (`theme.css`), templates (`templates.js`) and images (`assets/`). Put the
+matching full-size templates on the backend under the same ids.
+Nothing else changes.
+
+## Run on the kiosk (Windows, portrait 1080×1920)
+
+1. The backend runs on the kiosk PC (FRONTEND_OVERVIEW.md §7).
+2. `npm run build` and copy `dist/*` into the backend's web root, with the API at `api/` next to `index.html`.
+3. Check `http://localhost/api/health.php` says `"ok": true`.
+4. Launch Chrome full-screen:
+
+   ```
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --app=http://localhost/
+   ```
+
+   Allow the camera once (Chrome remembers it for localhost), or add
+   `--use-fake-ui-for-media-stream` to skip the prompt. Exit with `Alt+F4`.
+
+If the server isn't ready, the start screen shows a red banner.
+
+## Settings (`src/event/event.js`)
+
+| setting | default | meaning |
+|---|---|---|
+| `stageRatio` | `"9/16"` | layout shape; `null` = fill any screen (tablet) |
+| `idleSeconds` | `60` | return to start after no touch; `0` = off |
+| `countdownSeconds` | `3` | countdown before the photo |
+| `text.*` | — | every string on screen |

@@ -1,48 +1,63 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import BrandHeader from "./BrandHeader";
-import DoodleField from "./DoodleField";
+import { event } from "../event/event";
 
 /**
- * The frame every page shares: light brand background, decorative doodles and
- * the logo lockup.
+ * The frame every page shares: the stage, background, logo and idle reset.
  *
- * `min-h-dvh` rather than `min-h-screen`: on mobile browsers `100vh` counts the
- * area behind the collapsing URL bar, so a full-height screen ends up taller
- * than the viewport and the bottom sits under the chrome. `dvh` tracks the
- * visible area instead.
+ * The stage: with `event.stageRatio` set (e.g. "9/16") the app is drawn in a
+ * box of that shape, full height and centred — exactly the screen on a
+ * 1080×1920 kiosk, letterboxed on a landscape laptop. `container-type: size`
+ * makes it a size container, so children are sized in `cqh`/`cqw` (percent of
+ * the stage) and the layout scales as one picture at any resolution, with no
+ * breakpoints. With `stageRatio: null` the stage simply fills the screen.
  *
- * Safe-area insets are applied as *margins* on an inner wrapper rather than as
- * inline padding on this element: inline padding would silently beat the
- * `px-*`/`pb-*` utilities a page passes in `className`, leaving content flush
- * against the screen edge. The background still paints edge to edge behind the
- * notch and home indicator. The top inset belongs to BrandHeader, which owns
- * the top of the page.
+ * `h-dvh`, not `h-screen`: on mobile browsers 100vh includes the area behind
+ * the collapsing URL bar.
+ *
+ * Idle reset: if nobody touches the screen for `event.idleSeconds`, go back to
+ * the start — a kiosk has to recover on its own when a guest walks away.
+ * Pages pass `idle={false}` where that must not happen (start screen, upload
+ * in progress).
  */
 export default function PageShell({
   children,
-  doodles = true,
   showHeader = true,
-  animatedHeader = true,
-  pinnedHeader = true,
+  idle = true,
   className = "",
 }) {
-  // `h-dvh` (not just `min-h-dvh`) so the inner `flex-1` region is bounded by
-  // the viewport. With only a min-height the children can grow past it and the
-  // page scrolls — which is what pushed the template grid off the bottom of a
-  // portrait iPad.
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!idle || !event.idleSeconds) return;
+    let timer;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(
+        () => navigate("/", { replace: true }),
+        event.idleSeconds * 1000
+      );
+    };
+    arm();
+    window.addEventListener("pointerdown", arm);
+    window.addEventListener("keydown", arm);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", arm);
+      window.removeEventListener("keydown", arm);
+    };
+  }, [idle, navigate]);
+
   return (
-    <div className="h-dvh relative app-bg overflow-hidden flex flex-col">
-      {doodles && <DoodleField />}
-
-      {showHeader && pinnedHeader && <BrandHeader animated={animatedHeader} />}
-
-      <div
-        style={{
-          marginLeft: "env(safe-area-inset-left, 0px)",
-          marginRight: "env(safe-area-inset-right, 0px)",
-          marginBottom: "env(safe-area-inset-bottom, 0px)",
-        }}
-        className={`relative flex-1 min-h-0 overflow-y-auto ${className}`}
-      >
+    <div
+      style={{ aspectRatio: event.stageRatio ?? undefined }}
+      className={`relative h-dvh max-w-full mx-auto overflow-hidden app-bg flex flex-col @container-[size] ${
+        event.stageRatio ? "" : "w-full"
+      }`}
+    >
+      {showHeader && <BrandHeader />}
+      <div className={`relative flex-1 min-h-0 flex flex-col ${className}`}>
         {children}
       </div>
     </div>

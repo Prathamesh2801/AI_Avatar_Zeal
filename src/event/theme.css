@@ -1,0 +1,46 @@
+/* Event theme: colours and font. Imported by src/index.css right after
+   Tailwind, so these @theme tokens become utilities (bg-brand, text-brand-ink,
+   shadow-[…_var(--color-brand-glow)] …). Components use only these tokens —
+   never a raw colour — so a new palette is an edit to this file alone.
+
+   Publicis Paddock: orange R240 G78 B35, gold R187 G151 B95 and black from
+   raw_docs/Paddock_AI_Booth/Jacket print file.pdf; background and Poppins
+   from the concept decks. */
+
+/* Bundled, not loaded from Google: venue wifi may be offline. */
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-800-italic.css";
+
+@theme {
+  --color-brand: #f04e23;
+  --color-brand-dark: #c43b15;
+  --color-brand-gold: #bb975f;
+  --color-brand-ink: #f5f5f5; /* text */
+  --color-brand-bg: #0a0a0e; /* page */
+  --color-brand-surface: #16161a;
+  /* Glows and shadows: the brand colour, half transparent. */
+  --color-brand-glow: color-mix(in srgb, var(--color-brand) 50%, transparent);
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Page background: near-black with a brand glow rising from the bottom, like
+   the backlit kiosk in the deck. */
+.app-bg {
+  background-color: var(--color-brand-bg);
+  background-image:
+    radial-gradient(90% 45% at 50% 108%, color-mix(in srgb, var(--color-brand) 35%, transparent), transparent 70%),
+    radial-gradient(70% 35% at 100% 0%, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* .brand-strip: the decorative accent under the logo on the start screen.
+   Here a checkered flag in CSS (no image). Another event can restyle it or
+   hide it with `display: none`. */
+.brand-strip {
+  --sq: 1.4cqh;
+  height: calc(var(--sq) * 2);
+  background: repeating-conic-gradient(var(--color-brand) 0 25%, transparent 0 50%)
+    0 0 / calc(var(--sq) * 2) calc(var(--sq) * 2);
+}
