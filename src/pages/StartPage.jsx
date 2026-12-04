@@ -5,6 +5,7 @@ import { ChevronRight, AlertCircle } from "lucide-react";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
+import TemplateShowcase from "../components/TemplateShowcase";
 import { health } from "../api/booth";
 import { event } from "../event/event";
 
@@ -22,7 +23,7 @@ export default function StartPage() {
   }, []);
 
   return (
-    <PageShell showHeader={false} idle={false} className="items-center px-[7cqw] pb-[4cqh]">
+    <PageShell showHeader={false} idle={false} className="items-center px-[7cqw] pb-[6cqh]">
       {serverIssue && (
         <div role="alert" className="absolute top-0 inset-x-0 z-30 flex items-center justify-center gap-[1.5cqw] py-[1cqh] px-[4cqw] bg-red-700 text-white text-[1.6cqh]">
           <AlertCircle className="size-[2cqh] shrink-0" />
@@ -46,18 +47,14 @@ export default function StartPage() {
         {text.subtitle}
       </p>
 
-      {/* Hero: the sample output, so guests see what they will get. */}
+      {/* Hero: every template in turn, so each guest sees what they can get. */}
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
         className="flex-1 min-h-0 w-full flex items-center justify-center py-[3cqh]"
       >
-        <img
-          src={event.hero}
-          alt=""
-          className="max-h-full max-w-full object-contain rounded-[2cqh] ring-2 ring-brand/70 shadow-[0_0_6cqh_var(--color-brand-glow)]"
-        />
+        <TemplateShowcase />
       </motion.div>
 
       <motion.div
@@ -71,14 +68,6 @@ export default function StartPage() {
           <ChevronRight />
         </PillButton>
       </motion.div>
-
-      {event.partnerLogo && (
-        <img
-          src={event.partnerLogo}
-          alt=""
-          className="shrink-0 mt-[3.5cqh] h-[6cqh] w-auto opacity-90"
-        />
-      )}
     </PageShell>
   );
 }

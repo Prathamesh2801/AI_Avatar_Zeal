@@ -43,10 +43,13 @@ src/
     event.js        name, logos, all on-screen text, hardware settings
     theme.css       colours, font, background, .brand-strip accent
     templates.js    template ids (must exist on the backend) + preview images
-    assets/         logo, partner logo, template previews
+    assets/         logo, partner logos, template previews
   config.js         API_BASE_URL (edit before build) and timeout
   api/booth.js      the server API — generate(), health() — via fetch
-  components/       PageShell (stage), BrandHeader, PillButton, LiveCamera
+  components/       PageShell (stage), BrandHeader (event logo centred +
+                    partnerLogos top-right), TemplateShowcase (start hero:
+                    cycles all templates with a stripe wipe), PillButton,
+                    LiveCamera
   pages/            StartPage, TemplatePage, CameraPage, ResultPage
   routes/           MainRoutes (hash router)
   hooks/            useAppFlags (?nodownload)

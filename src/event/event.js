@@ -3,8 +3,7 @@
 // whole event. A new event replaces src/event/ and nothing else.
 
 import Logo from "./assets/logo.png";
-import PartnerLogo from "./assets/groupe.png";
-import Hero from "./assets/male.jpg";
+import GroupeLogo from "./assets/groupe.png";
 
 export const event = {
   name: "Publicis Paddock",
@@ -18,9 +17,12 @@ export const event = {
   idleSeconds: 60,
   countdownSeconds: 3,
 
+  // The event's own logo: large and centred on the start screen, smaller at
+  // the top of every other screen.
   logo: Logo,
-  partnerLogo: PartnerLogo, // null to hide the footer lockup
-  hero: Hero,
+  // Sponsor / host logos, stacked in the top-right corner of every screen.
+  // [] for none. The start screen's hero cycles through templates.js.
+  partnerLogos: [{ src: GroupeLogo, alt: "Publicis Groupe" }],
 
   text: {
     tagline: "Ignite to full throttle",

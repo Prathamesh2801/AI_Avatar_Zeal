@@ -65,7 +65,7 @@ src/
   config.js         API_BASE_URL (backend address, set before each build) and timeout
   api/booth.js      the only file that calls the backend: generate(), health()
   components/       PageShell (screen frame + idle reset), LiveCamera (webcam),
-                    BrandHeader, PillButton
+                    BrandHeader, TemplateShowcase, PillButton
   pages/            StartPage, TemplatePage, CameraPage, ResultPage
   utils/            coverCrop (photo crop maths), saveImage (download)
 ```
