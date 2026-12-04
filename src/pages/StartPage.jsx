@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import { ChevronRight, AlertCircle } from "lucide-react";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
@@ -13,7 +13,7 @@ const { text } = event;
 
 // Attract screen. No idle reset here — this *is* where idle returns to.
 export default function StartPage() {
-  const navigate = useNavigate();
+  const go = useFlowNavigate();
   // Checked every time the booth comes back here, so staff see a dead server
   // before a guest has posed for a photo that can't be processed.
   const [serverIssue, setServerIssue] = useState(null);
@@ -63,7 +63,7 @@ export default function StartPage() {
         transition={{ delay: 0.35 }}
         className="w-[70cqw] shrink-0"
       >
-        <PillButton onClick={() => navigate("/template")}>
+        <PillButton onClick={() => go("/template")}>
           {text.start}
           <ChevronRight />
         </PillButton>

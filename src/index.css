@@ -28,6 +28,58 @@ a {
   touch-action: manipulation;
 }
 
+/* ── Page transitions ─────────────────────────────────────────────────────
+   Navigation runs inside the browser's View Transitions API (useFlowNavigate).
+   The browser snapshots the old screen and animates to the new one:
+
+   - root: the whole screen. The new screen wipes in on a diagonal edge, the
+     same racing-stripe slant as the start hero; mirrored when going back
+     (<html data-nav="back">). Background and logo look identical on both
+     sides, so only the content appears to move.
+   - named elements (view-transition-name) morph from their old box to their
+     new one: brand-logo and partners hold still, tpl-<id> flies the hero into
+     its card and the card into the camera, portrait turns the preview photo
+     into the result.
+   - .card with no partner on the old screen (the template that wasn't on
+     show) rises in just after the wipe.
+
+   Unsupported browsers skip all of this and switch instantly. */
+:root {
+  --vt-duration: 0.7s;
+  --vt-ease: cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--vt-duration);
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: vt-wipe var(--vt-duration) var(--vt-ease) both;
+}
+html[data-nav="back"]::view-transition-new(root) {
+  animation-name: vt-wipe-back;
+}
+
+::view-transition-new(.card):only-child {
+  animation: vt-rise 0.55s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes vt-wipe {
+  from { clip-path: polygon(0% 0%, 0% 0%, -20% 100%, -20% 100%); }
+  to   { clip-path: polygon(0% 0%, 120% 0%, 100% 100%, -20% 100%); }
+}
+@keyframes vt-wipe-back {
+  from { clip-path: polygon(120% 0%, 120% 0%, 100% 100%, 100% 100%); }
+  to   { clip-path: polygon(0% 0%, 120% 0%, 100% 100%, -20% 100%); }
+}
+@keyframes vt-rise {
+  from { opacity: 0; transform: translateY(12%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -35,5 +87,10 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

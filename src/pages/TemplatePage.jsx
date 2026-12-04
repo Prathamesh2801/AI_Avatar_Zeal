@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import { motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { templates } from "../event/templates";
@@ -10,7 +10,7 @@ import { event } from "../event/event";
 // Select, then confirm with Next — a public touchscreen gets stray taps, so a
 // single tap shouldn't start the camera.
 export default function TemplatePage() {
-  const navigate = useNavigate();
+  const go = useFlowNavigate();
   const [selected, setSelected] = useState(null);
 
   return (
@@ -23,7 +23,7 @@ export default function TemplatePage() {
           is tall, so a column fills it. object-contain — never crop what the
           guest is choosing. */}
       <div className="flex-1 min-h-0 flex flex-col justify-center gap-[3cqh] py-[3cqh]">
-        {templates.map((model, i) => {
+        {templates.map((model) => {
           const isSelected = selected === model.id;
           return (
             <motion.button
@@ -32,9 +32,6 @@ export default function TemplatePage() {
               onClick={() => setSelected(model.id)}
               aria-pressed={isSelected}
               aria-label={model.name}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 * i, duration: 0.35 }}
               whileTap={{ scale: 0.98 }}
               className={`relative min-h-0 flex-1 flex items-center justify-center rounded-[2cqh] p-[0.8cqh] transition-all duration-200 ${
                 isSelected
@@ -42,11 +39,15 @@ export default function TemplatePage() {
                   : "bg-white/10"
               }`}
             >
+              {/* Named after the template: it morphs from the Start hero
+                  and into the camera. The class lets the card with no match
+                  on the previous screen rise in (index.css). */}
               <img
                 src={model.image}
                 alt=""
                 decoding="async"
-                className="max-h-full max-w-full object-contain rounded-[1.5cqh]"
+                style={{ viewTransitionName: `tpl-${model.id}` }}
+                className="max-h-full max-w-full object-contain rounded-[1.5cqh] [view-transition-class:card]"
               />
               {isSelected && (
                 <motion.span
@@ -70,7 +71,7 @@ export default function TemplatePage() {
       <div className="shrink-0 flex gap-[3cqw]">
         <PillButton
           variant="muted"
-          onClick={() => navigate("/")}
+          onClick={() => go("/", { back: true })}
           aria-label="Back"
           className="w-auto! shrink-0"
         >
@@ -78,7 +79,7 @@ export default function TemplatePage() {
         </PillButton>
         <PillButton
           disabled={!selected}
-          onClick={() => navigate("/camera", { state: { templateId: selected } })}
+          onClick={() => go("/camera", { state: { templateId: selected } })}
         >
           Next
           <ChevronRight />

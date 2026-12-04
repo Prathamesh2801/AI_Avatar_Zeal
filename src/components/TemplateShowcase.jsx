@@ -49,6 +49,9 @@ export default function TemplateShowcase() {
         initial={{ clipPath: index === 0 && !reduceMotion ? SHOWN : HIDDEN }}
         animate={{ clipPath: SHOWN }}
         transition={wipe}
+        // Same name as this template's card on the next screen, so tapping
+        // Start flies the driver on show into its card.
+        style={{ viewTransitionName: `tpl-${current.id}` }}
         className="absolute inset-0 size-full object-contain"
       />
 

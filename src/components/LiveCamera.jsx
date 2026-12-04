@@ -106,7 +106,9 @@ export default function LiveCamera({ onCapture }) {
   }
 
   return (
-    <div className="absolute inset-0 bg-black">
+    // Transparent until the feed plays, so whatever the page puts behind
+    // (CameraPage: the chosen template) shows while the webcam starts.
+    <div className="absolute inset-0">
       {/* Mirrored: people expect a selfie to behave like a mirror. */}
       <video
         ref={videoRef}
@@ -114,7 +116,9 @@ export default function LiveCamera({ onCapture }) {
         playsInline
         muted
         onPlaying={() => setReady(true)}
-        className="absolute inset-0 w-full h-full object-cover -scale-x-100"
+        className={`absolute inset-0 w-full h-full object-cover -scale-x-100 transition-opacity duration-700 ${
+          ready ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       {error && (

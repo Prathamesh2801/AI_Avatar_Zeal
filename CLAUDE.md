@@ -52,7 +52,7 @@ src/
                     LiveCamera
   pages/            StartPage, TemplatePage, CameraPage, ResultPage
   routes/           MainRoutes (hash router)
-  hooks/            useAppFlags (?nodownload)
+  hooks/            useAppFlags (?nodownload), useFlowNavigate (transitions)
   utils/            coverCrop (+ .check.js), saveImage
 ```
 
@@ -121,6 +121,26 @@ UI in `cqh`/`cqw`, not `px`/`sm:`. `h-dvh`, not `h-screen`.
 
 PageShell also owns the **idle reset**: no touch for `event.idleSeconds` →
 `/`. Start passes `idle={false}`; CameraPage disables it while uploading.
+
+## Page transitions
+
+Every screen change goes through `useFlowNavigate()` (`hooks/`), which calls
+React Router's `navigate(to, { viewTransition: true })` — the browser's View
+Transitions API. All motion is CSS in `index.css` ("Page transitions"):
+
+- the new screen wipes in on a diagonal (the hero stripe's slant); `back: true`
+  mirrors it via `<html data-nav="back">`
+- elements with the same `view-transition-name` on both screens morph:
+  `brand-logo`/`partners` (hold still), `tpl-<id>` (hero → card → camera),
+  `portrait` (preview photo → result)
+- the template card with no match rises in (`view-transition-class: card`)
+- off under prefers-reduced-motion; browsers without the API switch instantly
+
+Rules: routes use React Router `lazy` (not React.lazy/Suspense) so a
+transition never captures a loading frame; elements that morph must not also
+run their own framer-motion entrance animation; names must be unique per
+screen. Guard redirects use plain `navigate` (no animation). Tune speed with
+`--vt-duration`.
 
 ## Camera (LiveCamera.jsx)
 

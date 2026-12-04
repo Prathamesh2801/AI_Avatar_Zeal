@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { event } from "../event/event";
 
 /**
@@ -13,16 +12,16 @@ import { event } from "../event/event";
  */
 export default function BrandHeader({ large = false }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+    // view-transition-name: the same name on every screen means the logo and
+    // partner corner hold still (or shrink smoothly, Start → others) during
+    // page transitions instead of wiping with the content.
+    <div
       className="relative w-full shrink-0 flex flex-col items-center pt-[3.5cqh] pointer-events-none"
     >
       <img
         src={event.logo}
         alt={event.name}
-        className={`h-auto select-none ${large ? "w-[50cqw]" : "w-[38cqw]"}`}
+        className={`h-auto select-none [view-transition-name:brand-logo] ${large ? "w-[50cqw]" : "w-[38cqw]"}`}
       />
       {large && (
         <p className="mt-[1cqh] text-brand font-extrabold italic uppercase tracking-wider text-[1.6cqh]">
@@ -31,7 +30,7 @@ export default function BrandHeader({ large = false }) {
       )}
 
       {event.partnerLogos.length > 0 && (
-        <div className="absolute top-[2.5cqh] right-[3cqw] flex flex-col items-end gap-[1.2cqh]">
+        <div className="absolute top-[2.5cqh] right-[3cqw] [view-transition-name:partners] flex flex-col items-end gap-[1.2cqh]">
           {event.partnerLogos.map((p) => (
             <img
               key={p.alt}
@@ -44,6 +43,6 @@ export default function BrandHeader({ large = false }) {
           ))}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

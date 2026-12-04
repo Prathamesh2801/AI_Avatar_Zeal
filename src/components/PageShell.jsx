@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import BrandHeader from "./BrandHeader";
 import { event } from "../event/event";
 
@@ -27,7 +27,7 @@ export default function PageShell({
   idle = true,
   className = "",
 }) {
-  const navigate = useNavigate();
+  const go = useFlowNavigate();
 
   useEffect(() => {
     if (!idle || !event.idleSeconds) return;
@@ -35,7 +35,7 @@ export default function PageShell({
     const arm = () => {
       clearTimeout(timer);
       timer = setTimeout(
-        () => navigate("/", { replace: true }),
+        () => go("/", { back: true, replace: true }),
         event.idleSeconds * 1000
       );
     };
@@ -47,7 +47,10 @@ export default function PageShell({
       window.removeEventListener("pointerdown", arm);
       window.removeEventListener("keydown", arm);
     };
-  }, [idle, navigate]);
+    // `go` is a new function each render; re-arming on it would reset the
+    // timer every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idle]);
 
   return (
     <div

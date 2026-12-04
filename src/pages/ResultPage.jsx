@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import { motion } from "framer-motion";
 import { Download, Home, AlertCircle, Check, Loader2 } from "lucide-react";
 import PageShell from "../components/PageShell";
@@ -13,7 +14,8 @@ import { event } from "../event/event";
 // kiosk back to the start screen when the guest walks off.
 export default function ResultPage() {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // guard redirect only
+  const go = useFlowNavigate();
   const { canDownload } = useAppFlags();
 
   const { resultImage, templateId } = location.state ?? {};
@@ -64,14 +66,12 @@ export default function ResultPage() {
 
       <div className="flex-1 min-h-0 flex items-center justify-center py-[3cqh]">
         {showImage ? (
-          <motion.img
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1 }}
+          // "portrait": the camera's preview photo morphs into this.
+          <img
             src={resultImage}
             alt="Your portrait"
             onError={() => setImageFailed(true)}
-            className="max-h-full max-w-full object-contain rounded-[2cqh] ring-2 ring-brand/70 shadow-[0_0_6cqh_var(--color-brand-glow)]"
+            className="max-h-full max-w-full object-contain rounded-[2cqh] ring-2 ring-brand/70 shadow-[0_0_6cqh_var(--color-brand-glow)] [view-transition-name:portrait]"
           />
         ) : (
           <div className="flex flex-col items-center gap-[1.5cqh] text-center">
@@ -111,7 +111,7 @@ export default function ResultPage() {
             Press and hold the image, then choose <b>Save image</b>.
           </p>
         )}
-        <PillButton variant="muted" onClick={() => navigate("/", { replace: true })}>
+        <PillButton variant="muted" onClick={() => go("/", { back: true, replace: true })}>
           <Home />
           {event.text.startOver}
         </PillButton>

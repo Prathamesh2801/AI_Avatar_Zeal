@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, RefreshCcw, ChevronRight, AlertCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
 import LiveCamera from "../components/LiveCamera";
 import { generate } from "../api/booth";
 import { event } from "../event/event";
+import { templates } from "../event/templates";
 
 const { text } = event;
 
@@ -19,7 +21,8 @@ const { text } = event;
  * camera, and remounting it (Retake) starts it again.
  */
 export default function CameraPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // guard redirect only
+  const go = useFlowNavigate();
   const templateId = useLocation().state?.templateId;
 
   const [photo, setPhoto] = useState(null); // { file, url } once captured
@@ -54,24 +57,40 @@ export default function CameraPage() {
       setError(res.message);
       return;
     }
-    navigate("/result", {
+    go("/result", {
       state: { templateId, resultImage: res.data.image_url },
     });
   };
 
   return (
     <PageShell showHeader={false} idle={!submitting}>
-      {photo ? (
+      {/* Named after the chosen template: its card on the previous screen
+          expands into this full-screen camera. The preview photo is named
+          "portrait" so it morphs into the finished portrait on /result. */}
+      <div
+        style={{ viewTransitionName: `tpl-${templateId}` }}
+        className="absolute inset-0 bg-black"
+      >
+        {/* The chosen template, dimmed, behind the camera: the card expands
+            into it, and the live feed fades in over it once the webcam is
+            ready — instead of a black screen while the camera starts. */}
         <img
-          src={photo.url}
-          alt="Your photo"
-          className="absolute inset-0 w-full h-full object-cover"
+          src={templates.find((t) => t.id === templateId)?.image}
+          alt=""
+          className="absolute inset-0 size-full object-cover scale-110 blur-md brightness-50"
         />
-      ) : (
-        <LiveCamera
-          onCapture={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
-        />
-      )}
+        {photo ? (
+          <img
+            src={photo.url}
+            alt="Your photo"
+            className="absolute inset-0 w-full h-full object-cover [view-transition-name:portrait]"
+          />
+        ) : (
+          <LiveCamera
+            onCapture={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
+          />
+        )}
+      </div>
 
       {/* Logo + back over the feed, on a fade so it reads on any background. */}
       <div className="absolute inset-x-0 top-0 pb-[6cqh] bg-linear-to-b from-black/70 to-transparent">
@@ -79,7 +98,7 @@ export default function CameraPage() {
         {!submitting && (
           <button
             type="button"
-            onClick={() => navigate("/template", { replace: true })}
+            onClick={() => go("/template", { back: true, replace: true })}
             aria-label="Back"
             className="absolute left-[4cqw] top-[3cqh] size-[6cqh] min-w-11 min-h-11 rounded-full bg-black/50 flex items-center justify-center active:bg-black/70"
           >
