@@ -20,6 +20,21 @@ npm run lint
 node src/utils/coverCrop.check.js   # self-check for the capture crop maths
 ```
 
+## Branching per event
+
+- **`main`** = the generic core (flow, camera, API client, layout, docs) and
+  the full history. Its `src/event/` holds the current example event
+  (Paddock) so main always runs.
+- **One branch per event**, cut from main: `event/<client>-<year>`, e.g.
+  `event/paddock-2026`. On it, change `src/event/` and `API_BASE_URL`.
+- **Core upgrades go on main**, then reach events with
+  `git checkout event/x && git merge main`.
+- **Never merge an event branch into main** — it would pull one client's
+  branding into the core. A fix made on an event branch goes to main with
+  `git cherry-pick <commit>`.
+- Merges stay quiet because the core never touches `src/event/` and events
+  rarely touch anything else.
+
 ## Structure
 
 ```

@@ -29,6 +29,20 @@ font (`theme.css`), templates (`templates.js`) and images (`assets/`). Put the
 matching full-size templates on the backend under the same ids.
 Nothing else changes.
 
+## Branches
+
+- `main` — the generic booth core. Core improvements go here.
+- `event/<client>-<year>` — one branch per event, made from `main`
+  (current: `event/paddock-2026`). Change `src/event/` and `API_BASE_URL` there.
+
+```bash
+git checkout -b event/acme-2027 main      # start a new event
+git checkout event/acme-2027 && git merge main   # bring core upgrades into it
+git checkout main && git cherry-pick <commit>    # move a fix made on an event to main
+```
+
+Never merge an event branch into `main`.
+
 ## Run on the kiosk (Windows, portrait 1080×1920)
 
 1. The backend runs on the kiosk PC (FRONTEND_OVERVIEW.md §7).
