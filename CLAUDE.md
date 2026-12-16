@@ -48,7 +48,7 @@ src/
   api/booth.js      the server API — generate(), health(), watchJobs() (SSE)
   components/       PageShell (stage), BrandHeader (event logo centred +
                     partnerLogos top-right), TemplateShowcase (TV attract:
-                    cycles all templates), ProgressTrail, PillButton,
+                    cycles all templates), ProgressTrail, QrCode, PillButton,
                     NativeCamera, LiveCamera
   pages/            StartPage, TemplatePage, CameraPage, ResultPage, TvPage
   routes/           MainRoutes (hash router)
@@ -68,7 +68,8 @@ StartPage     /          Male or Female · health check
 TemplatePage  /template  that gender's templates, Next     state:{gender}
 CameraPage    /camera    NativeCamera → preview → generate() + live progress
                                                 state:{gender, templateId}
-ResultPage    /result    portrait · Next guest · Download  state:{templateId, resultImage}
+ResultPage    /result    portrait + QR · Next guest · Download
+                                                state:{templateId, resultImage, viewUrl}
 
 TV
 TvPage        /tv        attract → processing → portrait + QR → attract

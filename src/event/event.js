@@ -52,7 +52,7 @@ export const event = {
       enhance: "Sharpening the details",
     },
     resultTitle: "You made it into the wild",
-    resultSub: "Scan the QR code on the big screen to take it home",
+    resultSub: "Scan the QR code with your phone to take it home",
     startOver: "Next guest",
 
     tvAttractTitle: "Get your portrait with the wild",

@@ -74,7 +74,7 @@ export default function CameraPage() {
     }
     go("/result", {
       replace: true, // browser Back must not return to a photo already sent
-      state: { templateId, resultImage: res.data.image_url },
+      state: { templateId, resultImage: res.data.image_url, viewUrl: res.data.view_url },
     });
   };
 

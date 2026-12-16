@@ -140,7 +140,7 @@ Success — `200`:
 | field | required | meaning |
 |---|---|---|
 | `image_url` | **yes** | the final, framed, print-ready portrait. Shown in an `<img>` and downloaded as a file — the **same file** will be printed later. **Absolute URL preferred.** A relative URL is resolved against the API base URL like a link: with base `http://host/booth/api/`, `../media/x.jpg` → `http://host/booth/media/x.jpg`, but `media/x.jpg` → `http://host/booth/api/media/x.jpg` |
-| `view_url` | **yes** | the guest's page for this result; the TV turns it into the QR code, so guests' phones must be able to open it (in the `sse.php` record too) |
+| `view_url` | **yes** | the guest's page for this result; the TV and the tablet turn it into the QR code, so guests' phones must be able to open it (in the `sse.php` record too) |
 | `id` | recommended | your identifier for this guest's result (logs, reprints) |
 | `template_id` | optional | echo of the request |
 

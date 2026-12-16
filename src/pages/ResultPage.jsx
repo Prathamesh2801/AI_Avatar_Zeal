@@ -5,12 +5,13 @@ import { motion } from "framer-motion";
 import { Download, ChevronRight, AlertCircle, Check, Loader2 } from "lucide-react";
 import PageShell from "../components/PageShell";
 import PillButton from "../components/PillButton";
+import QrCode from "../components/QrCode";
 import { useAppFlags } from "../hooks/useAppFlags";
 import { saveImage } from "../utils/saveImage";
 import { event } from "../event/event";
 
-// The tablet's last screen. The guest takes the portrait home from the TV's QR
-// code, so the main action here is handing over to the next guest. Shown at
+// The tablet's last screen. The guest takes the portrait home by QR code (here or
+// on the TV), so the main action is handing over to the next guest. Shown at
 // its own aspect (object-contain, never cropped).
 export default function ResultPage() {
   const location = useLocation();
@@ -18,7 +19,7 @@ export default function ResultPage() {
   const go = useFlowNavigate();
   const { canDownload } = useAppFlags();
 
-  const { resultImage, templateId } = location.state ?? {};
+  const { resultImage, viewUrl, templateId } = location.state ?? {};
   const [imageFailed, setImageFailed] = useState(false);
   const [saveState, setSaveState] = useState("idle"); // idle|saving|done|error
   // How the save actually resolved: "saved" | "shared" | "opened".
@@ -65,14 +66,14 @@ export default function ResultPage() {
       </motion.h2>
       <p className="mt-[0.5cqh] text-center text-brand-ink/85 text-[2.1cqh]">{event.text.resultSub}</p>
 
-      <div className="flex-1 min-h-0 flex items-center justify-center py-[3cqh]">
+      <div className="flex-1 min-h-0 flex flex-col landscape:flex-row items-center justify-center gap-[2cqh] landscape:gap-[6cqh] py-[2cqh]">
         {showImage ? (
           // "portrait": the camera's preview photo morphs into this.
           <img
             src={resultImage}
             alt="Your portrait"
             onError={() => setImageFailed(true)}
-            className="max-h-full max-w-full object-contain rounded-[2cqh] ring-[0.4cqh] ring-brand [view-transition-name:portrait]"
+            className="min-h-0 max-h-full max-w-full object-contain rounded-[2cqh] ring-[0.4cqh] ring-brand [view-transition-name:portrait]"
           />
         ) : (
           <div className="flex flex-col items-center gap-[1.5cqh] text-center">
@@ -86,6 +87,7 @@ export default function ResultPage() {
             {templateId && <p className="text-white/40 text-[1.4cqh]">Template #{templateId}</p>}
           </div>
         )}
+        {viewUrl && <QrCode url={viewUrl} className="size-[22cqh] landscape:size-[38cqh]" />}
       </div>
 
       <div className="shrink-0 w-full max-w-[80cqh] mx-auto flex flex-col-reverse gap-[1.5cqh]">

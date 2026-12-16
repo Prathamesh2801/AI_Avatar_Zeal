@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { QRCodeSVG } from "qrcode.react";
 import { Check, WifiOff } from "lucide-react";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
+import QrCode from "../components/QrCode";
 import ProgressTrail from "../components/ProgressTrail";
 import TemplateShowcase from "../components/TemplateShowcase";
 import { watchJobs } from "../api/booth";
@@ -126,17 +126,7 @@ function Ready({ job }) {
     <Split picture={<Framed src={job.image_url} alt="The finished portrait" />}>
       <h1 className="headline leading-tight text-[6.5cqmin]">{text.tvReadyTitle}</h1>
       <p className="mt-[1cqmin] leading-snug text-[3.4cqmin]">{text.tvReadySub}</p>
-      {job.view_url && (
-        // Dark on light with a quiet zone (marginSize): phones need both.
-        <QRCodeSVG
-          value={job.view_url}
-          marginSize={3}
-          fgColor="var(--color-brand-bg)"
-          bgColor="var(--color-brand-ink)"
-          title="QR code: open your portrait"
-          className="mt-[3cqmin] size-[44cqmin] rounded-[2cqmin]"
-        />
-      )}
+      {job.view_url && <QrCode url={job.view_url} className="mt-[3cqmin] size-[44cqmin]" />}
       <p
         className={`mt-[1.5cqmin] px-[2cqmin] py-[0.5cqmin] rounded-full bg-brand-bg flex items-center gap-[1cqmin] text-[3.4cqmin] font-semibold text-brand transition-opacity ${
           job.status === "viewed" ? "opacity-100" : "opacity-0"
