@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import { motion } from "framer-motion";
-import { Download, Home, AlertCircle, Check, Loader2 } from "lucide-react";
+import { Download, ChevronRight, AlertCircle, Check, Loader2 } from "lucide-react";
 import PageShell from "../components/PageShell";
 import PillButton from "../components/PillButton";
 import { useAppFlags } from "../hooks/useAppFlags";
 import { saveImage } from "../utils/saveImage";
 import { event } from "../event/event";
 
-// Shows final_image_url at its own aspect (object-contain, never cropped) —
-// it is the print-ready composite. The idle reset in PageShell brings the
-// kiosk back to the start screen when the guest walks off.
+// The tablet's last screen. The guest takes the portrait home from the TV's QR
+// code, so the main action here is handing over to the next guest. Shown at
+// its own aspect (object-contain, never cropped).
 export default function ResultPage() {
   const location = useLocation();
   const navigate = useNavigate(); // guard redirect only
@@ -55,14 +55,15 @@ export default function ResultPage() {
   }[saveState];
 
   return (
-    <PageShell className="px-[7cqw] pb-[4cqh]">
+    <PageShell quiet className="px-[7cqw] pb-[4cqh]">
       <motion.h2
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mt-[3cqh] text-center font-extrabold italic text-[4cqh]"
+        className="headline mt-[2cqh] text-center leading-tight text-[3.6cqh]"
       >
         {event.text.resultTitle}
       </motion.h2>
+      <p className="mt-[0.5cqh] text-center text-brand-ink/85 text-[2.1cqh]">{event.text.resultSub}</p>
 
       <div className="flex-1 min-h-0 flex items-center justify-center py-[3cqh]">
         {showImage ? (
@@ -71,7 +72,7 @@ export default function ResultPage() {
             src={resultImage}
             alt="Your portrait"
             onError={() => setImageFailed(true)}
-            className="max-h-full max-w-full object-contain rounded-[2cqh] ring-2 ring-brand/70 shadow-[0_0_6cqh_var(--color-brand-glow)] [view-transition-name:portrait]"
+            className="max-h-full max-w-full object-contain rounded-[2cqh] ring-[0.4cqh] ring-brand [view-transition-name:portrait]"
           />
         ) : (
           <div className="flex flex-col items-center gap-[1.5cqh] text-center">
@@ -87,12 +88,12 @@ export default function ResultPage() {
         )}
       </div>
 
-      <div className="shrink-0 flex flex-col gap-[2cqh]">
+      <div className="shrink-0 w-full max-w-[80cqh] mx-auto flex flex-col-reverse gap-[1.5cqh]">
         {/* Printing goes here later: e.g. a Print button that prints the
             image, with Chrome started using --kiosk-printing for no dialog. */}
         {showImage && canDownload && (
           <PillButton
-            variant={saveState === "error" ? "ghost" : "solid"}
+            variant="muted"
             onClick={handleDownload}
             disabled={saveState === "saving"}
           >
@@ -111,9 +112,9 @@ export default function ResultPage() {
             Press and hold the image, then choose <b>Save image</b>.
           </p>
         )}
-        <PillButton variant="muted" onClick={() => go("/", { back: true, replace: true })}>
-          <Home />
+        <PillButton onClick={() => go("/", { back: true, replace: true })}>
           {event.text.startOver}
+          <ChevronRight />
         </PillButton>
       </div>
     </PageShell>

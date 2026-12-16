@@ -1,12 +1,12 @@
-# AI Photo Booth core — current event: Publicis Paddock
+# AI Photo Booth core — current event: Van Mela (International Herbal Fair Bhopal 2026)
 
 A reusable AI photo booth. A guest picks a template, takes a photo, the booth
-server face-swaps it onto the template and adds the event frame, and the app
-shows the result. **The core is event-agnostic**: each event is a new
-`src/event/` folder plus a hardware setup. Current event: Publicis Paddock on a
-**9:16 portrait kiosk with a webcam**; the PHP server and this app both run on
-the kiosk PC (localhost). The frontend↔backend contract, written for the
-backend team, is **`FRONTEND_OVERVIEW.md`**.
+server face-swaps it onto the template, and the result appears on a TV with a
+QR code. **The core is event-agnostic**: each event is a new `src/event/`
+folder plus a hardware setup. Current event: Van Mela (wildlife theme), on a
+**tablet or phone with its native camera, plus a TV at `#/tv`**; the PHP server
+is on the LAN. The frontend↔backend contract is **`FRONTEND_OVERVIEW.md`**; the
+server documents itself at its base URL.
 
 Keep it that way: nothing brand-specific outside `src/event/`, and no
 speculative "modes" — add a seam only when a real event needs it.
@@ -45,15 +45,15 @@ src/
     templates.js    template ids (must exist on the backend) + preview images
     assets/         logo, partner logos, template previews
   config.js         API_BASE_URL (edit before build) and timeout
-  api/booth.js      the server API — generate(), health() — via fetch
+  api/booth.js      the server API — generate(), health(), watchJobs() (SSE)
   components/       PageShell (stage), BrandHeader (event logo centred +
-                    partnerLogos top-right), TemplateShowcase (start hero:
-                    cycles all templates with a stripe wipe), PillButton,
-                    LiveCamera
-  pages/            StartPage, TemplatePage, CameraPage, ResultPage
+                    partnerLogos top-right), TemplateShowcase (TV attract:
+                    cycles all templates), ProgressTrail, PillButton,
+                    NativeCamera, LiveCamera
+  pages/            StartPage, TemplatePage, CameraPage, ResultPage, TvPage
   routes/           MainRoutes (hash router)
   hooks/            useAppFlags (?nodownload), useFlowNavigate (transitions)
-  utils/            coverCrop (+ .check.js), saveImage
+  utils/            uploadJpeg, coverCrop (+ .check.js), saveImage
 ```
 
 **Rule:** components and pages never contain a brand colour, logo or string.
@@ -63,33 +63,48 @@ Colours come from `theme.css` tokens (`bg-brand`, `text-brand-ink`,
 ## Flow
 
 ```
-StartPage     /          attract screen · health check · "Start Experience"
-TemplatePage  /template  pick a template, Next          state:{templateId}
-CameraPage    /camera    LiveCamera → 3-2-1 → preview → generate()
-ResultPage    /result    image_url · Download · Start over   state:{templateId, resultImage}
+Tablet / phone
+StartPage     /          Male or Female · health check
+TemplatePage  /template  that gender's templates, Next     state:{gender}
+CameraPage    /camera    NativeCamera → preview → generate() + live progress
+                                                state:{gender, templateId}
+ResultPage    /result    portrait · Next guest · Download  state:{templateId, resultImage}
+
+TV
+TvPage        /tv        attract → processing → portrait + QR → attract
 ```
 
 State travels **only in react-router `location.state`** — no store. Pages past
 Start guard on the state they need and redirect to `/` when it's missing, so a
 reload restarts the flow. `*` redirects to `/`. `createHashRouter` + Vite
-`base: "./"` so the build runs from any folder (web root or `/booth/`); the
-router is created at module scope; only StartPage is eager.
+`base: "./"` so the build runs from any folder; the router is created at module
+scope; only StartPage is eager.
+
+**TvPage** only watches `sse.php` (no id = latest request, switches by itself).
+It is locked to `event.tvRatio`: 3:2 for the 12×8 ft LED wall, designed at
+1920×1280. It returns to attract after `event.tvHoldSeconds`. Text must stay in the clear
+middle of the background art; pictures may cover the animals.
 
 ## Server API (full spec: FRONTEND_OVERVIEW.md §5)
 
 - **Base URL:** one constant, `API_BASE_URL` in `src/config.js`, edited by
-  hand before `npm run build` — no .env files.
-  - Dev: the backend's LAN address, e.g. `http://192.168.0.88/booth/api`.
-    Cross-origin, so the backend must send `Access-Control-Allow-Origin` —
-    once — on API responses *and* image files.
-  - Prod: the production URL, or `"api"` when the backend serves the build
-    itself (same origin, no CORS).
+  hand before `npm run build` — no .env files. Cross-origin, so the backend
+  must send `Access-Control-Allow-Origin` — once — on API responses *and* image
+  files. `"."` if the build is served from the server's own folder.
+- The server builds `image_url`/`view_url` (the QR) from the host the request
+  came in on, unless its `PUBLIC_BASE_URL` is set: use an address guests'
+  phones can open, never `localhost`.
 - `generate()` resolves `image_url` against the API base, so the backend may
   return an absolute or a relative URL.
-- `POST api/generate.php` (multipart `template_id`, `photo`) →
-  `{ ok:true, id, template_id, image_url }` or `{ ok:false, code, message }`.
-- `GET api/health.php` → `{ ok:true, event, engine, templates }`. StartPage
-  calls it on every visit and shows a red staff banner with `message` if not ok.
+- `POST generate.php` (multipart `template_id`, `photo`, `data`) →
+  `{ ok:true, id, template_id, image_url, view_url }` or `{ ok:false, code, message }`.
+- `GET health.php` → `{ ok:true, event, engine, templates }`. StartPage calls it
+  on every visit and shows a red staff banner with `message` if not ok, or with
+  the ids of app templates the server doesn't have.
+- `GET sse.php` → Server-Sent Events, through `watchJobs()`. The job id is only
+  known when generate replies, so the tablet sends a random `ref` in `data` and
+  picks its own job out of the stream by it. The stream drives progress only;
+  generate's reply decides success or failure.
 - `src/api/booth.js` **never throws**: every call resolves to
   `{ ok:true, data }` or `{ ok:false, code, message }`. It adds `OFFLINE` and
   `TIMEOUT` itself. `message` is written for guests (server-side too) and shown
@@ -100,10 +115,11 @@ router is created at module scope; only StartPage is eager.
 
 ## Hardware seams
 
-| seam | where | kiosk (now) | tablet |
+| seam | where | webcam kiosk | tablet (now) |
 |---|---|---|---|
+| TV shape | `event.tvRatio` | – | `"3/2"` LED wall |
 | screen shape | `event.stageRatio` | `"9/16"` | `null` (fill screen) |
-| photo source | `components/LiveCamera.jsx` | webcam via getUserMedia | a component using `<input type="file" capture="user">` |
+| photo source | `PhotoSource` import in CameraPage | `LiveCamera` (getUserMedia) | `NativeCamera` (`<input capture="user">`) |
 | walk-away reset | `event.idleSeconds` | `60` | `0` (off) |
 
 **Photo source contract:** fills its parent, calls `onCapture(file)` with an
@@ -131,7 +147,7 @@ Transitions API. All motion is CSS in `index.css` ("Page transitions"):
 - the new screen wipes in on a diagonal (the hero stripe's slant); `back: true`
   mirrors it via `<html data-nav="back">`
 - elements with the same `view-transition-name` on both screens morph:
-  `brand-logo`/`partners` (hold still), `tpl-<id>` (hero → card → camera),
+  `brand-logo`/`partners` (hold still), `tpl-<id>` (selected card → camera),
   `portrait` (preview photo → result)
 - the template card with no match rises in (`view-transition-class: card`)
 - off under prefers-reduced-motion; browsers without the API switch instantly
@@ -142,7 +158,17 @@ run their own framer-motion entrance animation; names must be unique per
 screen. Guard redirects use plain `navigate` (no animation). Tune speed with
 `--vt-duration`.
 
-## Camera (LiveCamera.jsx)
+## Camera (NativeCamera.jsx, current)
+
+- Works on plain http over the LAN. Opens by itself after Next/Retake while the
+  tap still counts as a user gesture; the button is the fallback.
+- `utils/uploadJpeg.js` re-encodes to a ≤2000px JPEG: it bakes in the EXIF
+  rotation (PHP GD ignores it → sideways face), converts HEIC, and stays under
+  the upload limit.
+- No secure-context APIs on this path (`crypto.randomUUID`, wake lock…): the
+  tablet is on http.
+
+## Camera (LiveCamera.jsx, webcam kiosks — unused by this event)
 
 - getUserMedia needs `https://` or `http://localhost`; on plain http over a LAN
   IP `navigator.mediaDevices` is missing and the screen says so.
@@ -179,9 +205,13 @@ Brand art was extracted from `raw_docs/` (git-ignored) with PyMuPDF
 images are ~1100px JPG previews; full-resolution templates live on the server
 only. Never ship source art.
 
-Palette (Publicis Paddock jacket file): orange `#F04E23`, gold `#BB975F`,
-black; background `#0A0A0E` and Poppins from the decks, bundled via
-`@fontsource/poppins` (venue wifi may be offline).
+Van Mela: the logo is cropped from `raw_docs/logo.jpeg` on its own marigold panel
+(its dark lettering is unreadable on the green); `--color-brand` matches it.
+Template previews are `assets/templates/<gender>/<id>.jpg` (720px, from
+`raw_docs/Final Template`); the file name is the `template_id`. The two
+forest backgrounds (portrait/landscape) were generated with Magnific. Fonts:
+Yatra One (`headline` utility in theme.css; one weight, never bold/italic) and
+Mukta, bundled via `@fontsource` (venue wifi may be offline).
 
 ## Conventions
 

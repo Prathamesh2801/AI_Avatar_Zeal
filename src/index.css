@@ -28,6 +28,16 @@ a {
   touch-action: manipulation;
 }
 
+/* ProgressTrail: the marks still ahead light up one after another. */
+.trail-ahead {
+  opacity: 0.2;
+  animation: trail-step 1.9s ease-in-out infinite;
+}
+@keyframes trail-step {
+  0%, 45%, 100% { opacity: 0.2; }
+  15% { opacity: 0.75; }
+}
+
 /* ── Page transitions ─────────────────────────────────────────────────────
    Navigation runs inside the browser's View Transitions API (useFlowNavigate).
    The browser snapshots the old screen and animates to the new one:

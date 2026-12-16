@@ -14,11 +14,11 @@ export default function PillButton({
   ...props
 }) {
   const base =
-    "relative inline-flex whitespace-nowrap items-center justify-center gap-[1.5cqw] w-full h-[6.5cqh] min-h-12 px-[6cqw] rounded-full font-extrabold italic uppercase tracking-wide text-[2.2cqh] transition-colors disabled:opacity-50 disabled:pointer-events-none [&_svg]:size-[2.6cqh]";
+    "relative inline-flex whitespace-nowrap items-center justify-center gap-[1.5cqw] w-full h-[6.5cqh] min-h-12 px-[min(6cqw,5cqh)] rounded-full headline text-[2.4cqh] transition-colors disabled:opacity-50 disabled:pointer-events-none [&_svg]:size-[2.6cqh]";
 
   const variants = {
     solid:
-      "bg-brand text-white shadow-[0_0_4cqh_var(--color-brand-glow)] active:bg-brand-dark",
+      "bg-brand text-brand-on shadow-[0_0_4cqh_var(--color-brand-glow)] active:bg-brand-dark",
     ghost: "bg-transparent text-brand border-2 border-brand active:bg-brand/15",
     muted: "bg-white/10 text-brand-ink active:bg-white/20",
   };

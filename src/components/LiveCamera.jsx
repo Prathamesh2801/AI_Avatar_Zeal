@@ -136,7 +136,7 @@ export default function LiveCamera({ onCapture }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
             transition={{ duration: 0.35 }}
-            className="absolute inset-0 flex items-center justify-center font-extrabold italic text-white text-[22cqh] drop-shadow-[0_0_4cqh_var(--color-brand-glow)]"
+            className="absolute inset-0 flex items-center justify-center headline text-white text-[22cqh] drop-shadow-[0_0_4cqh_var(--color-brand-glow)]"
           >
             {count}
           </motion.div>

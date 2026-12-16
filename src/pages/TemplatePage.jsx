@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { useFlowNavigate } from "../hooks/useFlowNavigate";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
+import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import { templates } from "../event/templates";
 import PageShell from "../components/PageShell";
 import PillButton from "../components/PillButton";
@@ -10,65 +11,77 @@ import { event } from "../event/event";
 // Select, then confirm with Next — a public touchscreen gets stray taps, so a
 // single tap shouldn't start the camera.
 export default function TemplatePage() {
+  const navigate = useNavigate(); // guard redirect only
   const go = useFlowNavigate();
+  const gender = useLocation().state?.gender;
   const [selected, setSelected] = useState(null);
 
+  useEffect(() => {
+    if (!gender) navigate("/", { replace: true });
+  }, [gender, navigate]);
+
+  if (!gender) return null;
+
   return (
-    <PageShell className="px-[7cqw] pb-[4cqh]">
-      <h2 className="mt-[3cqh] text-center font-extrabold italic text-[4cqh]">
+    <PageShell quiet>
+      <h2 className="headline mt-[1.5cqh] mb-[1cqh] text-center text-[3.4cqh]">
         {event.text.chooseTitle}
       </h2>
 
-      {/* Cards stack vertically: the art is landscape, and a portrait stage
-          is tall, so a column fills it. object-contain — never crop what the
-          guest is choosing. */}
-      <div className="flex-1 min-h-0 flex flex-col justify-center gap-[3cqh] py-[3cqh]">
-        {templates.map((model) => {
-          const isSelected = selected === model.id;
-          return (
-            <motion.button
-              key={model.id}
-              type="button"
-              onClick={() => setSelected(model.id)}
-              aria-pressed={isSelected}
-              aria-label={model.name}
-              whileTap={{ scale: 0.98 }}
-              className={`relative min-h-0 flex-1 flex items-center justify-center rounded-[2cqh] p-[0.8cqh] transition-all duration-200 ${
-                isSelected
-                  ? "bg-brand shadow-[0_0_5cqh_var(--color-brand-glow)]"
-                  : "bg-white/10"
-              }`}
-            >
-              {/* Named after the template: it morphs from the Start hero
-                  and into the camera. The class lets the card with no match
-                  on the previous screen rise in (index.css). */}
-              <img
-                src={model.image}
-                alt=""
-                decoding="async"
-                style={{ viewTransitionName: `tpl-${model.id}` }}
-                className="max-h-full max-w-full object-contain rounded-[1.5cqh] [view-transition-class:card]"
-              />
-              {isSelected && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute top-[2cqh] right-[2cqh] size-[5cqh] rounded-full bg-brand flex items-center justify-center shadow-lg"
+      {/* The art comes as 3:4 and 9:16; a 3:4 card trims only treetops and
+          ground from the taller ones, and keeps the grid even. */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-[5cqw] py-[1.5cqh]">
+        <div className="grid grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-5 gap-[min(3cqw,2.5cqh)] max-w-[150cqh] mx-auto">
+          {templates
+            .filter((t) => t.gender === gender)
+            .map((t) => {
+              const isSelected = selected === t.id;
+              return (
+                <motion.button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelected(t.id)}
+                  aria-pressed={isSelected}
+                  aria-label={`${t.name}, template ${t.id}`}
+                  whileTap={{ scale: 0.98 }}
+                  className={`relative rounded-2xl overflow-hidden text-left transition-colors duration-200 ring-4 ${
+                    isSelected
+                      ? "bg-brand text-brand-on ring-brand"
+                      : "bg-brand-surface text-brand-ink ring-transparent"
+                  }`}
                 >
-                  <Check className="size-[3cqh] text-white" strokeWidth={3} />
-                </motion.span>
-              )}
-              {/* The id is what gets sent to the backend; showing it makes a
-                  wrong mapping obvious during setup. */}
-              <span className="absolute bottom-[1.6cqh] left-[1.6cqh] px-[1.2cqh] py-[0.3cqh] rounded-full bg-black/60 text-[1.3cqh] text-white/80">
-                #{model.id}
-              </span>
-            </motion.button>
-          );
-        })}
+                  {/* Only the chosen card is named: it expands into the camera
+                      screen. Naming all would draw scrolled-off cards over
+                      the buttons during the transition. */}
+                  <img
+                    src={t.image}
+                    alt=""
+                    decoding="async"
+                    style={{ viewTransitionName: isSelected ? `tpl-${t.id}` : undefined }}
+                    className="block w-full aspect-3/4 object-cover"
+                  />
+                  {isSelected && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute top-2.5 right-2.5 size-10 rounded-full bg-brand text-brand-on flex items-center justify-center"
+                    >
+                      <Check className="size-6" strokeWidth={3} />
+                    </motion.span>
+                  )}
+                  {/* The id is what gets sent to the server; showing it makes
+                      a wrong mapping obvious during setup. */}
+                  <span className="flex items-baseline justify-between gap-2 px-3 py-2 leading-tight">
+                    <span className="headline text-lg @2xl:text-xl">{t.name}</span>
+                    <span className="text-sm opacity-75">{t.id}</span>
+                  </span>
+                </motion.button>
+              );
+            })}
+        </div>
       </div>
 
-      <div className="shrink-0 flex gap-[3cqw]">
+      <div className="shrink-0 w-full max-w-[90cqh] mx-auto flex gap-[3cqw] px-[5cqw] pt-[1.5cqh] pb-[3cqh]">
         <PillButton
           variant="muted"
           onClick={() => go("/", { back: true })}
@@ -79,9 +92,9 @@ export default function TemplatePage() {
         </PillButton>
         <PillButton
           disabled={!selected}
-          onClick={() => go("/camera", { state: { templateId: selected } })}
+          onClick={() => go("/camera", { state: { gender, templateId: selected } })}
         >
-          Next
+          {event.text.next}
           <ChevronRight />
         </PillButton>
       </div>

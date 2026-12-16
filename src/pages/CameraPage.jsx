@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowLeft, RefreshCcw, ChevronRight, AlertCircle } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
-import LiveCamera from "../components/LiveCamera";
-import { generate } from "../api/booth";
+import ProgressTrail from "../components/ProgressTrail";
+import PhotoSource from "../components/NativeCamera";
+import { generate, watchJobs } from "../api/booth";
 import { event } from "../event/event";
 import { templates } from "../event/templates";
 
@@ -16,18 +16,21 @@ const { text } = event;
 /**
  * capture → preview → submit → /result.
  *
- * Where the photo comes from is LiveCamera's business; this page only receives
- * a File. Unmounting LiveCamera (when the preview shows) is what stops the
- * camera, and remounting it (Retake) starts it again.
+ * Where the photo comes from is PhotoSource's business (NativeCamera here,
+ * LiveCamera on a webcam kiosk); this page only receives a File. Remounting it
+ * (Retake) starts it again.
  */
 export default function CameraPage() {
   const navigate = useNavigate(); // guard redirect only
   const go = useFlowNavigate();
-  const templateId = useLocation().state?.templateId;
+  const { templateId, gender } = useLocation().state ?? {};
 
   const [photo, setPhoto] = useState(null); // { file, url } once captured
-  const [submitting, setSubmitting] = useState(false);
+  // While uploading: the tag that marks this device's job in the stream.
+  const [jobRef, setJobRef] = useState(null);
+  const [job, setJob] = useState(null); // its latest state from the stream
   const [error, setError] = useState(null);
+  const submitting = jobRef !== null;
 
   // Reload / deep link without a template: start over. An effect, because
   // navigating during render warns and can loop.
@@ -38,7 +41,16 @@ export default function CameraPage() {
   // Release the preview blob when it is replaced or the page unmounts.
   useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
 
+  // Progress only. The reply of generate() decides success or failure, so a
+  // lost stream costs the percentage and nothing else.
+  useEffect(() => {
+    if (!jobRef) return;
+    return watchJobs({ onJob: (j) => j.data?.ref === jobRef && setJob(j) });
+  }, [jobRef]);
+
   if (!templateId) return null;
+
+  const template = templates.find((t) => t.id === templateId);
 
   const retake = () => {
     setError(null);
@@ -46,10 +58,13 @@ export default function CameraPage() {
   };
 
   const submit = async () => {
-    setSubmitting(true);
+    // Not crypto.randomUUID: it needs https, and the tablet is on LAN http.
+    const ref = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    setJob(null);
     setError(null);
-    const res = await generate({ templateId, photo: photo.file });
-    setSubmitting(false);
+    setJobRef(ref);
+    const res = await generate({ templateId, photo: photo.file, ref });
+    setJobRef(null);
 
     if (!res.ok) {
       // Already guest-readable: the server's own message (e.g. NO_FACE →
@@ -58,6 +73,7 @@ export default function CameraPage() {
       return;
     }
     go("/result", {
+      replace: true, // browser Back must not return to a photo already sent
       state: { templateId, resultImage: res.data.image_url },
     });
   };
@@ -65,42 +81,44 @@ export default function CameraPage() {
   return (
     <PageShell showHeader={false} idle={!submitting}>
       {/* Named after the chosen template: its card on the previous screen
-          expands into this full-screen camera. The preview photo is named
-          "portrait" so it morphs into the finished portrait on /result. */}
+          expands into this screen. */}
       <div
         style={{ viewTransitionName: `tpl-${templateId}` }}
-        className="absolute inset-0 bg-black"
+        className="absolute inset-0 bg-brand-bg overflow-hidden"
       >
-        {/* The chosen template, dimmed, behind the camera: the card expands
-            into it, and the live feed fades in over it once the webcam is
-            ready — instead of a black screen while the camera starts. */}
         <img
-          src={templates.find((t) => t.id === templateId)?.image}
+          src={template?.image}
           alt=""
-          className="absolute inset-0 size-full object-cover scale-110 blur-md brightness-50"
+          className="absolute inset-0 size-full object-cover scale-110 blur-md brightness-[0.4]"
         />
-        {photo ? (
+        {/* The chosen template, then the guest's photo in its place. Contained,
+            not cropped: the whole photo is what gets sent. "portrait": it
+            morphs into the finished portrait on /result. */}
+        <div className="absolute inset-x-[6cqw] top-[13cqh] bottom-[20cqh] flex items-center justify-center">
           <img
-            src={photo.url}
-            alt="Your photo"
-            className="absolute inset-0 w-full h-full object-cover [view-transition-name:portrait]"
+            src={photo?.url ?? template?.image}
+            alt={photo ? "Your photo" : template?.name}
+            className={`max-w-full max-h-full object-contain rounded-[2cqh] ${
+              photo ? "[view-transition-name:portrait]" : ""
+            }`}
           />
-        ) : (
-          <LiveCamera
-            onCapture={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
-          />
-        )}
+        </div>
       </div>
 
-      {/* Logo + back over the feed, on a fade so it reads on any background. */}
-      <div className="absolute inset-x-0 top-0 pb-[6cqh] bg-linear-to-b from-black/70 to-transparent">
+      {!photo && (
+        <PhotoSource
+          onCapture={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
+        />
+      )}
+
+      <div className="absolute inset-x-0 top-0 pb-[5cqh] bg-linear-to-b from-brand-bg to-transparent">
         <BrandHeader />
         {!submitting && (
           <button
             type="button"
-            onClick={() => go("/template", { back: true, replace: true })}
+            onClick={() => go("/template", { back: true, replace: true, state: { gender } })}
             aria-label="Back"
-            className="absolute left-[4cqw] top-[3cqh] size-[6cqh] min-w-11 min-h-11 rounded-full bg-black/50 flex items-center justify-center active:bg-black/70"
+            className="absolute left-[4cqw] top-[2.5cqh] size-[6cqh] min-w-11 min-h-11 rounded-full bg-brand-bg/70 flex items-center justify-center active:bg-brand-bg"
           >
             <ArrowLeft className="size-[3cqh]" />
           </button>
@@ -108,43 +126,38 @@ export default function CameraPage() {
       </div>
 
       {photo && !submitting && (
-        <div className="absolute inset-x-0 bottom-0 px-[8cqw] pb-[5cqh] pt-[10cqh] bg-linear-to-t from-black/85 to-transparent flex flex-col gap-[2cqh]">
-          <p className="text-center font-extrabold italic text-[3cqh]">
-            {text.previewTitle}
-          </p>
-          {error && (
-            <div className="flex items-start gap-[1.5cqw] p-[1.6cqh] rounded-[1.5cqh] bg-brand/15 border border-brand/50">
-              <AlertCircle className="size-[2.4cqh] text-brand shrink-0 mt-[0.2cqh]" />
-              <p className="text-[1.8cqh]">{error}</p>
+        <div className="absolute inset-x-0 bottom-0 px-[6cqw] pb-[4cqh] pt-[8cqh] bg-linear-to-t from-brand-bg to-transparent">
+          <div className="w-full max-w-[80cqh] mx-auto flex flex-col gap-[1.8cqh]">
+            {error ? (
+              <div role="alert" className="flex items-start gap-2 p-[1.6cqh] rounded-[1.5cqh] bg-brand-bg border-2 border-brand">
+                <AlertCircle className="size-[2.6cqh] text-brand shrink-0" />
+                <p className="text-[2cqh] leading-snug">{error}</p>
+              </div>
+            ) : (
+              <p className="headline text-center text-[3cqh]">{text.previewTitle}</p>
+            )}
+            <div className="flex gap-[3cqw]">
+              <PillButton variant="muted" onClick={retake} className="px-[3cqw]!">
+                <RefreshCcw />
+                {text.retake}
+              </PillButton>
+              <PillButton onClick={submit} className="px-[3cqw]!">
+                {error ? "Try again" : text.submit}
+                <ChevronRight />
+              </PillButton>
             </div>
-          )}
-          <div className="flex gap-[3cqw]">
-            <PillButton variant="muted" onClick={retake}>
-              <RefreshCcw />
-              {text.retake}
-            </PillButton>
-            <PillButton onClick={submit}>
-              {error ? "Try again" : text.submit}
-              <ChevronRight />
-            </PillButton>
           </div>
         </div>
       )}
 
       {submitting && (
-        <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-[2.5cqh] px-[12cqw]">
-          <p className="font-extrabold italic text-[3.2cqh] text-center">
-            {text.working}
+        <div className="absolute inset-0 bg-brand-bg/85 flex flex-col items-center justify-center px-[12cqw] text-center">
+          <p className="headline text-[3.6cqh] leading-tight">{text.working}</p>
+          <ProgressTrail progress={job?.progress ?? null} className="max-w-[60cqh] my-[6cqh]" />
+          <p aria-live="polite" className="text-[2.2cqh] font-semibold">
+            {text.steps[job?.step] ?? "Sending your photo"}
           </p>
-          {/* Indeterminate: the API reports no progress, so don't fake a %. */}
-          <div className="w-full h-[1cqh] rounded-full bg-white/15 overflow-hidden">
-            <motion.div
-              className="h-full w-1/3 rounded-full bg-brand shadow-[0_0_2cqh_var(--color-brand-glow)]"
-              animate={{ x: ["-100%", "300%"] }}
-              transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </div>
-          <p className="text-white/60 text-[1.8cqh]">{text.workingSub}</p>
+          <p className="mt-[0.5cqh] text-brand-ink/80 text-[2cqh]">{text.workingSub}</p>
         </div>
       )}
     </PageShell>

@@ -37,10 +37,10 @@ export default function TemplateShowcase() {
 
   return (
     <div className="relative max-h-full max-w-full rounded-[2cqh] overflow-hidden ring-2 ring-brand/70 shadow-[0_0_6cqh_var(--color-brand-glow)]">
-      {/* Sizer: gives the box the template's aspect without cropping. */}
+      {/* Sizer: the first template's aspect; art of another shape is cropped to it. */}
       <img src={templates[0].image} alt="" className="invisible block max-h-full max-w-full" />
 
-      <img src={previous.image} alt="" className="absolute inset-0 size-full object-contain" />
+      <img src={previous.image} alt="" className="absolute inset-0 size-full object-cover" />
 
       <motion.img
         key={current.id}
@@ -52,7 +52,7 @@ export default function TemplateShowcase() {
         // Same name as this template's card on the next screen, so tapping
         // Start flies the driver on show into its card.
         style={{ viewTransitionName: `tpl-${current.id}` }}
-        className="absolute inset-0 size-full object-contain"
+        className="absolute inset-0 size-full object-cover"
       />
 
       {/* The stripe leading the wipe edge. */}
@@ -64,8 +64,8 @@ export default function TemplateShowcase() {
         className="absolute -top-[10%] -bottom-[10%] w-[7%] -skew-x-[11deg] bg-brand shadow-[0_0_4cqh_var(--color-brand-glow)]"
       />
 
-      {/* Which template is showing. */}
-      {count > 1 && (
+      {/* Which template is showing; a long row of dots says nothing. */}
+      {count > 1 && count <= 8 && (
         <div className="absolute bottom-[1.5cqh] inset-x-0 flex justify-center gap-[1cqw]">
           {templates.map((t, i) => (
             <span

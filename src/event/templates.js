@@ -1,19 +1,32 @@
-import Male from "./assets/male.jpg";
-import Female from "./assets/female.jpg";
+// Every file in assets/templates/<gender>/<id>.jpg is a template: the file name
+// is the `template_id` sent to the server, so the server needs its full-size
+// art under the same id (Target/<id>.jpg). These are ~720px previews only.
+// To add one: drop the file in and name its animal below.
+const files = import.meta.glob("./assets/templates/*/*.jpg", {
+  eager: true,
+  import: "default",
+});
 
-/**
- * The templates a guest can pick.
- *
- * `id` is the contract with the server: it is sent as `template_id`, and the
- * backend must have a template under that id (FRONTEND_OVERVIEW.md §5). `image` is only the
- * card shown in the app — use a downsized copy of the same art (~1100px JPG),
- * never the full-size print file.
- *
- * Convention: male 1xx, female 2xx.
- *
- * @type {{ id: number, name: string, image: string }[]}
- */
-export const templates = [
-  { id: 101, name: "Male driver", image: Male },
-  { id: 201, name: "Female driver", image: Female },
+const ANIMALS = {
+  101: "Leopard", 102: "Barasingha", 103: "Sloth bear", 104: "Hornbill", 105: "Tiger",
+  106: "Leopard", 107: "Sloth bear", 108: "Spotted deer", 109: "Langur", 110: "Tiger",
+  201: "Tiger", 202: "Hornbill", 203: "Sloth bear", 204: "Barasingha", 205: "Leopard",
+  206: "Spotted deer", 207: "Sloth bear", 208: "Tiger", 209: "Leopard", 210: "Langur",
+};
+
+/** @type {{ id: number, gender: string, name: string, image: string }[]} */
+export const templates = Object.entries(files)
+  .map(([path, image]) => {
+    const [gender, file] = path.split("/").slice(-2);
+    const id = parseInt(file, 10);
+    return { id, gender, name: ANIMALS[id] ?? "", image };
+  })
+  .sort((a, b) => a.id - b.id);
+
+const imageOf = (id) => templates.find((t) => t.id === id)?.image;
+
+// The first screen's two choices, each shown with one of its templates.
+export const genders = [
+  { id: "male", label: "Male", image: imageOf(110) },
+  { id: "female", label: "Female", image: imageOf(201) },
 ];

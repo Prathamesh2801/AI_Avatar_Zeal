@@ -17,6 +17,8 @@ const router = createHashRouter([
   { path: "/template", lazy: page(() => import("../pages/TemplatePage")) },
   { path: "/camera", lazy: page(() => import("../pages/CameraPage")) },
   { path: "/result", lazy: page(() => import("../pages/ResultPage")) },
+  // The big screen: open <url>#/tv on the TV and leave it running.
+  { path: "/tv", lazy: page(() => import("../pages/TvPage")) },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
 

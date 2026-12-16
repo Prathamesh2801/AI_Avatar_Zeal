@@ -17,9 +17,9 @@ driver poster), takes a photo, and gets back a portrait with their face on the
 template, framed with the event branding — to download now and print later.
 
 The same app is reused across events: each event is a rebrand (logos, colours,
-text, templates), not new code. Current event: **Publicis Paddock**, on a
-**portrait 9:16 kiosk touchscreen (1080×1920) with a webcam**, running Chrome in
-kiosk mode.
+text, templates), not new code. Current event: **Van Mela**, on a **tablet or
+phone using its native camera, plus a TV** (`#/tv`) that shows live progress,
+the finished portrait and its QR code.
 
 Tech: React 19 + Vite, Tailwind CSS v4, plain JavaScript, `fetch` for HTTP.
 The build is a static site (HTML/JS/CSS/images) — no Node server in production.
@@ -29,27 +29,15 @@ The build is a static site (HTML/JS/CSS/images) — no Node server in production
 ## 2. The guest flow
 
 ```
- ┌─────────────┐   ┌──────────────┐   ┌──────────────────────────┐   ┌─────────────┐
- │ 1. START    │──►│ 2. TEMPLATE  │──►│ 3. CAMERA                │──►│ 4. RESULT   │
- │ attract     │   │ pick Male or │   │ live feed → 3-2-1 →      │   │ portrait    │
- │ screen      │   │ Female       │   │ preview → Retake/Submit  │   │ Download    │
- │             │   │              │   │      │                   │   │ Start over  │
- │ GET health  │   │              │   │      ▼ POST generate     │   │             │
- └─────────────┘   └──────────────┘   │ "Crafting your portrait" │   └─────────────┘
-        ▲                             └──────────────────────────┘          │
-        └─────────── no touch for 60 s on any screen ─────────────────────── ┘
+TABLET  1. Male/Female → 2. Template → 3. Native camera → preview → Use photo → 4. Result
+           GET health                                       POST generate
+                                                            GET sse (progress)
+TV      attract ──────────────────────────────► live progress ──► portrait + QR (view_url)
+           GET sse, connected all day
 ```
 
-| step | what the guest does | backend involvement |
-|---|---|---|
-| 1. Start | taps **Start Experience** | `GET health` on every visit; if not ok, a red staff banner shows your `message` |
-| 2. Template | picks a template card, taps **Next** | none (templates are listed in the app; their **ids** must exist on your side) |
-| 3. Camera | poses, countdown, photo, reviews it | on **Submit**: `POST generate` with the photo and template id; waits up to 120 s |
-| 4. Result | sees the portrait, downloads it | loads `image_url` in an `<img>`; **Download** re-fetches that URL as a file |
-
-On failure at step 3 the guest stays on the preview and sees your `message`
-with **Try again** / **Retake** buttons. After 60 s without a touch, any screen
-returns to Start.
+On failure the guest stays on the preview and sees your `message` with **Try
+again** / **Retake**; the TV shows it too, then returns to its attract screen.
 
 ---
 
@@ -77,11 +65,10 @@ Points that matter to the backend:
   same shape you return (§5), so your `message` reaches the screen unchanged.
 - **Templates live in two places, joined by id.** The app has small preview
   images and the list of ids (`src/event/templates.js`); the backend has the
-  full-resolution template art under the same ids. Current ids: **101** (male),
-  **201** (female). Convention: male 1xx, female 2xx.
-- **The photo is already prepared.** The app captures exactly the region the
-  guest saw on screen (portrait, mirrored like a selfie), as a JPEG of a few
-  hundred KB — roughly 600×1080 px from a 1080p webcam on the 9:16 screen.
+  full-resolution template art under the same ids. Current ids: **101–110**
+  (male), **201–210** (female). Convention: male 1xx, female 2xx.
+- **The photo is already prepared.** The app re-encodes the camera photo as an
+  upright JPEG of at most 2000 px, usually well under 2 MB.
 - **No state survives a reload.** The app keeps nothing between guests; the
   backend's `id` is the only record of a session.
 
@@ -133,7 +120,8 @@ Request — `multipart/form-data`, exactly these fields:
 | field | type | notes |
 |---|---|---|
 | `template_id` | integer as text, e.g. `101` | one of the ids in `src/event/templates.js` |
-| `photo` | file, `image/jpeg`, name `capture.jpg` | ~100–500 KB; accept up to ~10 MB to be safe |
+| `photo` | file, `image/jpeg`, name `capture.jpg` | up to ~2 MB; accept up to ~10 MB to be safe |
+| `data` | JSON text, `{"ref":"…"}` | a random tag; must come back unchanged as `data` in the `sse.php` events |
 
 No custom headers are sent.
 
@@ -144,13 +132,15 @@ Success — `200`:
   "ok": true,
   "id": "20261204-153012-a1b2c3",
   "template_id": 101,
-  "image_url": "http://192.168.0.88/booth/media/final/20261204-153012-a1b2c3.jpg"
+  "image_url": "http://192.168.0.88/booth/media/final/20261204-153012-a1b2c3.jpg",
+  "view_url": "http://192.168.0.88/booth/view.php?id=20261204-153012-a1b2c3"
 }
 ```
 
 | field | required | meaning |
 |---|---|---|
 | `image_url` | **yes** | the final, framed, print-ready portrait. Shown in an `<img>` and downloaded as a file — the **same file** will be printed later. **Absolute URL preferred.** A relative URL is resolved against the API base URL like a link: with base `http://host/booth/api/`, `../media/x.jpg` → `http://host/booth/media/x.jpg`, but `media/x.jpg` → `http://host/booth/api/media/x.jpg` |
+| `view_url` | **yes** | the guest's page for this result; the TV turns it into the QR code, so guests' phones must be able to open it (in the `sse.php` record too) |
 | `id` | recommended | your identifier for this guest's result (logs, reprints) |
 | `template_id` | optional | echo of the request |
 
@@ -194,12 +184,28 @@ Failure, e.g. `503`:
 ```
 
 Report `ok: false` for anything that would make `generate` fail for every
-guest (AI step down, output folder not writable, no templates). Only `ok` and
-`message` are read; `event`, `engine` and `templates` are for humans checking
-setup.
+guest (AI step down, output folder not writable, no templates). `templates` is
+compared with the app's own list: ids missing on the server are named in the
+staff banner. `event` and `engine` are for humans checking setup.
 
 The frontend also produces two codes itself, without reaching you:
 `OFFLINE` (no connection) and `TIMEOUT`.
+
+### 5.3 `GET {BASE}/sse.php`
+
+Server-Sent Events, called without an id: the latest request's state at once,
+then every change, switching to new requests by itself. The app listens for
+`status` events, whose data is the request's record, and reads:
+
+| field | used for |
+|---|---|
+| `id` | telling requests apart |
+| `status` | `processing`, `done`, `viewed` (QR was opened), `failed` |
+| `step`, `progress` | the loading screens; step names are worded in `event.text.steps` |
+| `template_id` | the artwork shown on the TV while processing |
+| `data.ref` | the tablet finding its own request |
+| `image_url`, `view_url` | the portrait and QR code on the TV |
+| `error.message` | shown on the TV when `failed` |
 
 ---
 

@@ -20,11 +20,17 @@ import { event } from "../event/event";
  * the start — a kiosk has to recover on its own when a guest walks away.
  * Pages pass `idle={false}` where that must not happen (start screen, upload
  * in progress).
+ *
+ * `ratio` overrides the stage shape (the TV page has its own screen).
+ *
+ * `quiet` dims the background art, for screens whose content reaches the edges.
  */
 export default function PageShell({
   children,
   showHeader = true,
   idle = true,
+  quiet = false,
+  ratio = event.stageRatio,
   className = "",
 }) {
   const go = useFlowNavigate();
@@ -54,9 +60,10 @@ export default function PageShell({
 
   return (
     <div
-      style={{ aspectRatio: event.stageRatio ?? undefined }}
-      className={`relative h-dvh max-w-full mx-auto overflow-hidden app-bg flex flex-col @container-[size] ${
-        event.stageRatio ? "" : "w-full"
+      // The largest box of that shape that fits the screen, centred.
+      style={ratio ? { aspectRatio: ratio, height: `min(100dvh, 100dvw / (${ratio}))` } : undefined}
+      className={`relative mx-auto overflow-hidden app-bg ${quiet ? "app-bg-quiet" : ""} flex flex-col @container-[size] ${
+        ratio ? "top-[50dvh] -translate-y-1/2" : "h-dvh w-full"
       }`}
     >
       {showHeader && <BrandHeader />}

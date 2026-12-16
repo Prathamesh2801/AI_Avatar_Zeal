@@ -16,18 +16,13 @@ export default function BrandHeader({ large = false }) {
     // partner corner hold still (or shrink smoothly, Start → others) during
     // page transitions instead of wiping with the content.
     <div
-      className="relative w-full shrink-0 flex flex-col items-center pt-[3.5cqh] pointer-events-none"
+      className="relative w-full shrink-0 flex flex-col items-center pt-[2cqh] pointer-events-none"
     >
       <img
         src={event.logo}
         alt={event.name}
-        className={`h-auto select-none [view-transition-name:brand-logo] ${large ? "w-[50cqw]" : "w-[38cqw]"}`}
+        className={`w-auto rounded-[1.4cqh] select-none [view-transition-name:brand-logo] ${large ? "h-[19cqh]" : "h-[9cqh]"}`}
       />
-      {large && (
-        <p className="mt-[1cqh] text-brand font-extrabold italic uppercase tracking-wider text-[1.6cqh]">
-          {event.text.tagline}
-        </p>
-      )}
 
       {event.partnerLogos.length > 0 && (
         <div className="absolute top-[2.5cqh] right-[3cqw] [view-transition-name:partners] flex flex-col items-end gap-[1.2cqh]">

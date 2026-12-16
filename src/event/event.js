@@ -2,43 +2,67 @@
 // Together with theme.css (colours/font) and templates.js, this folder is the
 // whole event. A new event replaces src/event/ and nothing else.
 
+import { PawPrint } from "lucide-react";
 import Logo from "./assets/logo.png";
-import GroupeLogo from "./assets/groupe.png";
 
 export const event = {
-  name: "Publicis Paddock",
+  name: "International Herbal Fair Bhopal 2026",
 
-  // Hardware seams — the only knobs that differ between a kiosk and a tablet.
-  // "9/16" locks the layout to a portrait kiosk frame (letterboxed elsewhere);
-  // null fills whatever screen it runs on.
-  stageRatio: "9/16",
-  // Return to the start screen after this long without a touch. 0 = never
-  // (hand-held tablet, staffed booth).
-  idleSeconds: 60,
-  countdownSeconds: 3,
+  // Hardware seams. "9/16" locks the layout to a portrait kiosk frame
+  // (letterboxed elsewhere); null fills whatever screen it runs on — here the
+  // guest's tablet or phone, and the TV.
+  stageRatio: null,
+  // The big screen (#/tv): a 12 x 8 ft LED wall, so 3:2. Designed at 1920x1280
+  // and scales to any 3:2 resolution; on another shape it is centred, never
+  // stretched (on a 1920x1080 output: a 1620x1080 picture in the middle).
+  tvRatio: "3/2",
+  // Return to the start screen after this long without a touch. 0 = never:
+  // the tablet is handed over by staff, and the native camera app sits in
+  // front of this page for as long as the guest needs.
+  idleSeconds: 0,
+  // How long the TV keeps a finished portrait and its QR code before going
+  // back to the attract screen. 0 = until the next guest.
+  tvHoldSeconds: 120,
 
-  // The event's own logo: large and centred on the start screen, smaller at
-  // the top of every other screen.
+  // The event's own logo, centred at the top of every screen. It keeps its
+  // marigold panel: its dark green and brown lettering needs it on this theme.
   logo: Logo,
   // Sponsor / host logos, stacked in the top-right corner of every screen.
-  // [] for none. The start screen's hero cycles through templates.js.
-  partnerLogos: [{ src: GroupeLogo, alt: "Publicis Groupe" }],
+  partnerLogos: [],
+
+  // Drawn along the progress trail while the portrait is made.
+  progressIcon: PawPrint,
 
   text: {
-    tagline: "Ignite to full throttle",
-    titleLead: "The AI",
-    titleAccent: "Photo Booth",
-    subtitle: "Step in. Get a photo. Become an F1 driver.",
-    start: "Start Experience",
-    chooseTitle: "Choose your driver",
-    captureHint: "Look at the camera and smile",
-    capture: "Take photo",
-    previewTitle: "Looking good?",
+    title: "Step into the wild",
+    subtitle: "Choose one to see your forest portraits",
+    chooseTitle: "Who will you meet?",
+    next: "Next",
+    captureHint: "Hold the camera at eye level, with your face in good light",
+    capture: "Open camera",
+    previewTitle: "Happy with this photo?",
     retake: "Retake",
-    submit: "Looks good",
-    working: "Crafting your F1 portrait…",
-    workingSub: "This takes a few seconds",
-    resultTitle: "Welcome to the grid",
-    startOver: "Start over",
+    submit: "Use photo",
+    working: "Walking into the forest…",
+    workingSub: "Watch the big screen for your portrait",
+    // Keyed by the server's pipeline step names.
+    steps: {
+      swap: "Putting you in the picture",
+      background: "Clearing the background",
+      enhance: "Sharpening the details",
+    },
+    resultTitle: "You made it into the wild",
+    resultSub: "Scan the QR code on the big screen to take it home",
+    startOver: "Next guest",
+
+    tvAttractTitle: "Get your portrait with the wild",
+    tvAttractSub: "Pick an animal on the tablet, take a photo, and see yourself here",
+    tvWorking: "Someone is walking into the forest…",
+    tvReadyTitle: "Take it home",
+    tvReadySub: "Point your phone camera at the code to open and save your portrait",
+    tvViewed: "Opened on a phone",
+    tvFailedTitle: "That one got away",
+    tvFailedSub: "Please try again on the tablet",
+    tvOffline: "Reconnecting to the booth server…",
   },
 };
