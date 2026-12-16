@@ -8,6 +8,7 @@ import PillButton from "../components/PillButton";
 import ProgressTrail from "../components/ProgressTrail";
 import PhotoSource from "../components/NativeCamera";
 import { generate, watchJobs } from "../api/booth";
+import { enterFullscreen } from "../utils/fullscreen";
 import { event } from "../event/event";
 import { templates } from "../event/templates";
 
@@ -58,6 +59,7 @@ export default function CameraPage() {
   };
 
   const submit = async () => {
+    enterFullscreen(); // the camera app may have ended it; not worth waiting for
     // Not crypto.randomUUID: it needs https, and the tablet is on LAN http.
     const ref = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     setJob(null);

@@ -24,7 +24,7 @@ node src/utils/coverCrop.check.js   # self-check for the capture crop maths
 
 - **`main`** = the generic core (flow, camera, API client, layout, docs) and
   the full history. Its `src/event/` holds the current example event
-  (Paddock) so main always runs.
+  (Van Mela) so main always runs.
 - **One branch per event**, cut from main: `event/<client>-<year>`, e.g.
   `event/paddock-2026`. On it, change `src/event/` and `API_BASE_URL`.
 - **Core upgrades go on main**, then reach events with
@@ -47,13 +47,13 @@ src/
   config.js         API_BASE_URL (edit before build) and timeout
   api/booth.js      the server API — generate(), health(), watchJobs() (SSE)
   components/       PageShell (stage), BrandHeader (event logo centred +
-                    partnerLogos top-right), TemplateShowcase (TV attract:
+                    partnerLogos top-right), TemplateShowcase (Start and TV:
                     cycles all templates), ProgressTrail, QrCode, PillButton,
                     NativeCamera, LiveCamera
-  pages/            StartPage, TemplatePage, CameraPage, ResultPage, TvPage
+  pages/            StartPage, GenderPage, TemplatePage, CameraPage, ResultPage, TvPage
   routes/           MainRoutes (hash router)
   hooks/            useAppFlags (?nodownload), useFlowNavigate (transitions)
-  utils/            uploadJpeg, coverCrop (+ .check.js), saveImage
+  utils/            uploadJpeg, fullscreen, coverCrop (+ .check.js), saveImage
 ```
 
 **Rule:** components and pages never contain a brand colour, logo or string.
@@ -64,7 +64,8 @@ Colours come from `theme.css` tokens (`bg-brand`, `text-brand-ink`,
 
 ```
 Tablet / phone
-StartPage     /          Male or Female · health check
+StartPage     /          attract · health check · Start (goes full screen)
+GenderPage    /gender    Male or Female
 TemplatePage  /template  that gender's templates, Next     state:{gender}
 CameraPage    /camera    NativeCamera → preview → generate() + live progress
                                                 state:{gender, templateId}
@@ -80,6 +81,10 @@ Start guard on the state they need and redirect to `/` when it's missing, so a
 reload restarts the flow. `*` redirects to `/`. `createHashRouter` + Vite
 `base: "./"` so the build runs from any folder; the router is created at module
 scope; only StartPage is eager.
+
+**Full screen** (`utils/fullscreen.js`) is asked for on Start and again on "Use
+photo" (the native camera can end it). It never blocks or shows an error. Don't
+call it from a tap that opens the camera: both need the same user gesture.
 
 **TvPage** only watches `sse.php` (no id = latest request, switches by itself).
 It is locked to `event.tvRatio`: 3:2 for the 12×8 ft LED wall, designed at

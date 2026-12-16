@@ -14,6 +14,7 @@ const page = (load) => () => load().then((m) => ({ Component: m.default }));
 // build runs from any folder (or file server) with no rewrite rules.
 const router = createHashRouter([
   { path: "/", element: <StartPage /> },
+  { path: "/gender", lazy: page(() => import("../pages/GenderPage")) },
   { path: "/template", lazy: page(() => import("../pages/TemplatePage")) },
   { path: "/camera", lazy: page(() => import("../pages/CameraPage")) },
   { path: "/result", lazy: page(() => import("../pages/ResultPage")) },

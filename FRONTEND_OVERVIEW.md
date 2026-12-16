@@ -29,7 +29,7 @@ The build is a static site (HTML/JS/CSS/images) — no Node server in production
 ## 2. The guest flow
 
 ```
-TABLET  1. Male/Female → 2. Template → 3. Native camera → preview → Use photo → 4. Result
+TABLET  Start → 1. Male/Female → 2. Template → 3. Native camera → preview → Use photo → 4. Result
            GET health                                       POST generate
                                                             GET sse (progress)
 TV      attract ──────────────────────────────► live progress ──► portrait + QR (view_url)

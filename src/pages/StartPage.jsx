@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ChevronRight } from "lucide-react";
 import { useFlowNavigate } from "../hooks/useFlowNavigate";
 import PageShell from "../components/PageShell";
 import BrandHeader from "../components/BrandHeader";
+import PillButton from "../components/PillButton";
+import TemplateShowcase from "../components/TemplateShowcase";
 import { health } from "../api/booth";
 import { event } from "../event/event";
-import { genders, templates } from "../event/templates";
+import { templates } from "../event/templates";
+import { enterFullscreen } from "../utils/fullscreen";
 
 const { text } = event;
 
-// First screen: male or female, which decides the templates on the next one.
-// One tap moves on — a wrong choice costs only a tap on Back.
+// Attract screen, where every guest begins. The Start tap is also what lets the
+// browser go full screen: it only allows that from a touch.
 export default function StartPage() {
   const go = useFlowNavigate();
   // Checked every time the booth comes back here, so staff see a dead server
@@ -33,6 +35,13 @@ export default function StartPage() {
     });
   }, []);
 
+  const start = async () => {
+    // Wait for the resize to finish: a page transition running meanwhile would
+    // be cancelled. Full screen or not, the guest moves on.
+    await enterFullscreen();
+    go("/gender");
+  };
+
   return (
     <PageShell showHeader={false} idle={false} className="items-center px-[6cqw] pb-[5cqh]">
       {serverIssue && (
@@ -45,29 +54,22 @@ export default function StartPage() {
       <BrandHeader large />
       <div className="brand-strip w-[16cqh] mt-[1.5cqh]" />
 
-      <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-[3cqh]">
-        <div className="text-center">
-          <h1 className="headline leading-tight text-[4.4cqh]">{text.title}</h1>
-          <p className="mt-[0.5cqh] text-brand-ink/85 text-[2.1cqh]">{text.subtitle}</p>
-        </div>
+      <h1 className="headline mt-[2cqh] text-center leading-tight text-[4.4cqh]">{text.title}</h1>
+      <p className="mt-[0.5cqh] text-center text-brand-ink/85 text-[2.1cqh]">{text.subtitle}</p>
 
-        <div className="flex justify-center gap-[4cqw] landscape:gap-[3cqh]">
-          {genders.map((g, i) => (
-            <motion.button
-              key={g.id}
-              type="button"
-              onClick={() => go("/template", { state: { gender: g.id } })}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.1, duration: 0.45 }}
-              whileTap={{ scale: 0.97 }}
-              className="w-[min(41cqw,36cqh)] rounded-[2cqh] overflow-hidden bg-brand text-brand-on ring-[0.4cqh] ring-brand active:bg-brand-dark"
-            >
-              <img src={g.image} alt="" className="block w-full aspect-3/4 object-cover" />
-              <span className="headline block py-[1.4cqh] text-[3cqh] leading-none">{g.label}</span>
-            </motion.button>
-          ))}
+      <div className="flex-1 min-h-0 w-full flex items-center portrait:items-start justify-center py-[3cqh]">
+        {/* 3:4 box: limited by height here, and the art must keep its shape.
+            Portrait: capped, so the tiger and deer below stay in view. */}
+        <div className="h-full portrait:max-h-[36cqh] max-w-full aspect-3/4">
+          <TemplateShowcase />
         </div>
+      </div>
+
+      <div className="shrink-0 w-full max-w-[50cqh]">
+        <PillButton onClick={start}>
+          {text.start}
+          <ChevronRight />
+        </PillButton>
       </div>
     </PageShell>
   );

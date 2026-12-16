@@ -34,22 +34,41 @@
   font-weight: 400;
 }
 
-/* Page background: the painted forest, its animals framing the edges. */
+/* Page background: the painted forest, its animals framing the edges.
+
+   Portrait screens differ too much (phone 9:19, tablet 10:16) for one cover
+   image: it would cut the animals off at the top or the sides. So the art is
+   always full width and drawn twice, once from the bottom (.app-bg) and once
+   from the top (::before), the top copy fading out in the middle, where there
+   are only leaves and trunks. */
 .app-bg {
-  background: var(--color-brand-bg) url("./assets/forest-portrait.jpg") center bottom / cover no-repeat;
+  isolation: isolate; /* keeps the z-index: -1 layers inside */
+  background: var(--color-brand-bg) url("./assets/forest-portrait.jpg") bottom / 100% auto no-repeat;
+}
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./assets/forest-portrait.jpg") top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 38%, transparent 54%);
 }
 @media (orientation: landscape) {
   .app-bg {
-    background-image: url("./assets/forest-landscape.jpg");
+    background: var(--color-brand-bg) url("./assets/forest-landscape.jpg") bottom / cover no-repeat;
+  }
+  .app-bg::before {
+    content: none;
   }
 }
 
 /* PageShell `quiet`: screens whose content reaches the edges, where the art
    would fight with it. */
-.app-bg-quiet::before {
+.app-bg-quiet::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   background: color-mix(in srgb, var(--color-brand-bg) 82%, transparent);
 }
 
@@ -58,5 +77,5 @@
 .brand-strip {
   --dot: 1.6cqh;
   height: var(--dot);
-  background: radial-gradient(circle, var(--color-brand) 28%, transparent 32%) center / var(--dot) var(--dot) repeat-x;
+  background: radial-gradient(circle, var(--color-brand) 28%, transparent 32%) 0 0 / var(--dot) var(--dot) repeat-x;
 }

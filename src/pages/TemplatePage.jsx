@@ -84,7 +84,7 @@ export default function TemplatePage() {
       <div className="shrink-0 w-full max-w-[90cqh] mx-auto flex gap-[3cqw] px-[5cqw] pt-[1.5cqh] pb-[3cqh]">
         <PillButton
           variant="muted"
-          onClick={() => go("/", { back: true })}
+          onClick={() => go("/gender", { back: true })}
           aria-label="Back"
           className="w-auto! shrink-0"
         >

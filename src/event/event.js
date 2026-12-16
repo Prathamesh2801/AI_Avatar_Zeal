@@ -35,7 +35,10 @@ export const event = {
 
   text: {
     title: "Step into the wild",
-    subtitle: "Choose one to see your forest portraits",
+    subtitle: "Take a photo and meet the animals of the forest",
+    start: "Start",
+    genderTitle: "Who is in the photo?",
+    genderSub: "Choose one to see your forest portraits",
     chooseTitle: "Who will you meet?",
     next: "Next",
     captureHint: "Hold the camera at eye level, with your face in good light",

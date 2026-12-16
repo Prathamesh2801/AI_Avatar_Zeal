@@ -1,3 +1,6 @@
+import Male from "./assets/gender/male.jpg";
+import Female from "./assets/gender/female.jpg";
+
 // Every file in assets/templates/<gender>/<id>.jpg is a template: the file name
 // is the `template_id` sent to the server, so the server needs its full-size
 // art under the same id (Target/<id>.jpg). These are ~720px previews only.
@@ -23,10 +26,8 @@ export const templates = Object.entries(files)
   })
   .sort((a, b) => a.id - b.id);
 
-const imageOf = (id) => templates.find((t) => t.id === id)?.image;
-
-// The first screen's two choices, each shown with one of its templates.
+// The two choices on the gender screen. `id` is the folder name above.
 export const genders = [
-  { id: "male", label: "Male", image: imageOf(110) },
-  { id: "female", label: "Female", image: imageOf(201) },
+  { id: "male", label: "Male", image: Male },
+  { id: "female", label: "Female", image: Female },
 ];
